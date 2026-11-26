@@ -3,6 +3,7 @@
 Table and column names come only from the entity definitions in crud.py,
 never from user input, and every value is passed as a query parameter.
 """
+import re
 import sqlite3
 from pathlib import Path
 
@@ -54,14 +55,27 @@ def init_db(app):
     app.teardown_appcontext(close_db)
 
 
+IDENTIFIER = re.compile(r"^[a-z_][a-z0-9_]*$")
+
+
 class Repository:
+    """Generic table access.
+
+    Bandit reports B608 on the f-strings below. They are safe: the table and column
+    names come from the entity definitions (never from the request) and are checked
+    against IDENTIFIER here, while every value goes through a "?" parameter.
+    """
+
     def __init__(self, table, columns, search_columns):
+        for name in [table, *columns, *search_columns]:
+            if not IDENTIFIER.match(name):
+                raise ValueError(f"Identificador SQL no permitido: {name!r}")
         self.table = table
         self.columns = columns
         self.search_columns = search_columns
 
     def list(self, query=""):
-        sql = f"SELECT * FROM {self.table}"
+        sql = f"SELECT * FROM {self.table}"  # nosec B608
         params = []
         if query:
             sql += " WHERE " + " OR ".join(f"{col} LIKE ?" for col in self.search_columns)
@@ -69,13 +83,13 @@ class Repository:
         return get_db().execute(sql + " ORDER BY id DESC", params).fetchall()
 
     def get(self, item_id):
-        return get_db().execute(f"SELECT * FROM {self.table} WHERE id = ?", (item_id,)).fetchone()
+        return get_db().execute(f"SELECT * FROM {self.table} WHERE id = ?", (item_id,)).fetchone()  # nosec B608
 
     def create(self, data):
         placeholders = ", ".join("?" for _ in self.columns)
         db = get_db()
         cursor = db.execute(
-            f"INSERT INTO {self.table} ({', '.join(self.columns)}) VALUES ({placeholders})",
+            f"INSERT INTO {self.table} ({', '.join(self.columns)}) VALUES ({placeholders})",  # nosec B608
             [data[col] for col in self.columns],
         )
         db.commit()
@@ -85,12 +99,12 @@ class Repository:
         assignments = ", ".join(f"{col} = ?" for col in self.columns)
         db = get_db()
         db.execute(
-            f"UPDATE {self.table} SET {assignments} WHERE id = ?",
+            f"UPDATE {self.table} SET {assignments} WHERE id = ?",  # nosec B608
             [data[col] for col in self.columns] + [item_id],
         )
         db.commit()
 
     def delete(self, item_id):
         db = get_db()
-        db.execute(f"DELETE FROM {self.table} WHERE id = ?", (item_id,))
+        db.execute(f"DELETE FROM {self.table} WHERE id = ?", (item_id,))  # nosec B608
         db.commit()

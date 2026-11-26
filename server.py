@@ -148,7 +148,7 @@ DOCUMENT_TYPES = {
 
 def page(title, body, nav=True):
     # body is HTML built in this module with every dynamic value passed through escape().
-    return render_template("base.html", title=title, body=Markup(body), nav=nav)
+    return render_template("base.html", title=title, body=Markup(body), nav=nav)  # nosec B704
 
 
 @app.route("/", methods=["GET"])

@@ -1,7 +1,7 @@
 [project]
 name = "auth0-python-web-app"
 version = "0.1.0"
-requires-python = ">=3.9"
+requires-python = ">=3.12"
 dependencies = [
     "auth0-server-python>=1.0.0b1,<2",
     "flask[async]",

@@ -164,3 +164,9 @@ def test_productos_muestra_resumen_del_inventario(client):
     assert "Valor del inventario (COP)" in texto
     assert "2,220,000.00" in texto
     assert "Resumen del inventario" not in client.get("/estudiantes").get_data(as_text=True)
+
+
+def test_repositorio_rechaza_identificadores_sql_no_validos():
+    from db import Repository
+    with pytest.raises(ValueError, match="no permitido"):
+        Repository("productos; DROP TABLE x", ["nombre"], ["nombre"])

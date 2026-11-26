@@ -19,10 +19,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Obtener el código del repositorio
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Instalar uv (gestor de Python y dependencias)
-        uses: astral-sh/setup-uv@v6
+        uses: astral-sh/setup-uv@v7
 
       - name: Instalar Python y las dependencias del proyecto
         run: uv sync --locked
@@ -31,7 +31,25 @@ jobs:
         run: uv run pytest -v --cov --cov-report=term-missing --cov-report=xml --cov-fail-under=90
 
       - name: Guardar el reporte de cobertura
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: reporte-cobertura
           path: coverage.xml
+
+  seguridad:
+    name: Análisis de seguridad
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obtener el código del repositorio
+        uses: actions/checkout@v6
+
+      - name: Instalar uv (gestor de Python y dependencias)
+        uses: astral-sh/setup-uv@v7
+
+      - name: Bandit - vulnerabilidades en el código (severidad media o alta)
+        run: uvx bandit -r . -x ./.venv,./tests -ll
+
+      - name: pip-audit - librerías con vulnerabilidades conocidas
+        run: |
+          uv export --format requirements-txt --no-dev -o requirements.txt
+          uvx pip-audit -r requirements.txt --disable-pip
