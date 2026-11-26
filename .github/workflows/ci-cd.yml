@@ -1,0 +1,37 @@
+# Flujo de integración y despliegue continuo (CI/CD) - Guía de trabajo No. 5
+# Se ejecuta automáticamente con cada commit que se suba (push) a cualquier rama,
+# con cada pull request hacia main, y también se puede lanzar a mano desde Actions.
+name: CI/CD
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pruebas:
+    name: Pruebas unitarias y cobertura
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obtener el código del repositorio
+        uses: actions/checkout@v4
+
+      - name: Instalar uv (gestor de Python y dependencias)
+        uses: astral-sh/setup-uv@v6
+
+      - name: Instalar Python y las dependencias del proyecto
+        run: uv sync --locked
+
+      - name: Ejecutar las pruebas (la cobertura mínima es 90 %)
+        run: uv run pytest -v --cov --cov-report=term-missing --cov-report=xml --cov-fail-under=90
+
+      - name: Guardar el reporte de cobertura
+        uses: actions/upload-artifact@v4
+        with:
+          name: reporte-cobertura
+          path: coverage.xml
