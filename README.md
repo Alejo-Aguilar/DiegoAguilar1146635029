@@ -1,13 +1,27 @@
-# Gestión académica ITM · Flask + Auth0
+# Gestión de productos ITM · Flask + Auth0 · CI/CD
 
-Proyecto del curso **Aplicaciones y servicios web** (ITM). Aplicación Flask que:
+[![CI/CD](https://github.com/Alejo-Aguilar/DiegoAguilar1146635029/actions/workflows/ci-cd.yml/badge.svg)](https://github.com/Alejo-Aguilar/DiegoAguilar1146635029/actions/workflows/ci-cd.yml)
 
-1. Autentica usuarios con el **Universal Login de Auth0**, personalizado con el logo y una imagen institucional del ITM.
-2. Ofrece un **CRUD completo** (crear, consultar, modificar y eliminar) de **productos** (Guía 4, almacenados en un archivo JSON) y de **estudiantes** y **cursos** (base de datos SQLite), con búsqueda y validaciones. Solo los usuarios autenticados pueden usarlo.
-3. Permite modificar los datos personales del usuario (`/profile`) y guardarlos en `user_metadata` con la **Auth0 Management API v2**.
-4. Incluye **pruebas automatizadas** (pytest, 77 pruebas, ~99 % de cobertura) y análisis estático con **SonarQube**.
+Proyecto del curso **Aplicaciones y servicios web** (ITM) — Guía de trabajo No. 5: integración y despliegue continuo con **GitHub Actions**.
 
-Todo corre en local (`http://localhost:5000`), sin servidores en la nube.
+Sitio publicado automáticamente por el flujo: <https://alejo-aguilar.github.io/DiegoAguilar1146635029/>
+
+La aplicación Flask:
+
+1. Autentica usuarios con el **Universal Login de Auth0**.
+2. Ofrece un **CRUD completo** de **productos** (almacenados en JSON, con resumen del valor del inventario) y de **estudiantes** y **cursos** (SQLite), con búsqueda y validaciones.
+3. Permite modificar los datos personales del usuario (`/profile`) en `user_metadata` con la **Auth0 Management API v2**.
+4. Incluye **pruebas automatizadas** (pytest, ~99 % de cobertura), análisis estático con **SonarQube** y un flujo de **CI/CD**.
+
+## Flujo de CI/CD
+
+El archivo [`.github/workflows/ci-cd.yml`](.github/workflows/ci-cd.yml) se ejecuta automáticamente con cada commit (push a cualquier rama), con cada pull request hacia `main` y a mano desde la pestaña *Actions*:
+
+| Trabajo | Qué hace | Si falla |
+|---------|----------|----------|
+| `pruebas` | Instala Python 3.12 y las dependencias con uv, ejecuta pytest y exige cobertura mínima del 90 %; guarda `coverage.xml` como artefacto | El commit queda marcado en rojo y no se despliega |
+| `seguridad` | **Bandit** revisa el código y **pip-audit** las librerías con vulnerabilidades conocidas | El commit queda marcado en rojo y no se despliega |
+| `despliegue` | Solo en `main` y si los dos anteriores pasan: genera el reporte de cobertura en HTML y publica el sitio en **GitHub Pages** | — |
 
 ## Arquitectura
 
@@ -24,7 +38,7 @@ Buenas prácticas de seguridad aplicadas: consultas SQL parametrizadas, escape d
 
 ## Requisitos
 
-- Python 3.9+
+- Python 3.12+
 - [uv](https://docs.astral.sh/uv/)
 - Un tenant de Auth0
 

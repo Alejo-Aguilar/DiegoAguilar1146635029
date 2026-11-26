@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gestión de productos ITM · CI/CD</title>
+<style>
+  :root { --azul: #002d72; --amarillo: #f5a800; --fondo: #f3f4f6; --texto: #1f2937; --verde: #1a7f37; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI", system-ui, sans-serif; background: var(--fondo); color: var(--texto); line-height: 1.5; }
+  header { background: var(--azul); color: #fff; padding: 32px 16px; }
+  header div, main { max-width: 960px; margin: 0 auto; }
+  header h1 { margin: 0 0 6px; font-size: 28px; }
+  header p { margin: 0; opacity: .9; }
+  main { padding: 24px 16px 48px; }
+  section { background: #fff; border-radius: 10px; padding: 20px 24px; margin-bottom: 20px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  h2 { color: var(--azul); margin-top: 0; font-size: 20px; }
+  .estado { display: inline-block; background: #dafbe1; color: var(--verde); font-weight: 700; border-radius: 999px; padding: 4px 14px; }
+  .etapas { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 0; list-style: none; }
+  .etapas li { background: #eef2f8; border-left: 4px solid var(--azul); padding: 10px 14px; border-radius: 6px; flex: 1; min-width: 170px; }
+  .etapas b { display: block; color: var(--azul); }
+  table { width: 100%; border-collapse: collapse; }
+  td { padding: 8px 4px; border-bottom: 1px solid #e5e7eb; vertical-align: top; }
+  td:first-child { font-weight: 600; width: 34%; }
+  code { background: #eef2f8; padding: 1px 6px; border-radius: 4px; font-size: 14px; overflow-wrap: anywhere; }
+  a.boton { display: inline-block; background: var(--amarillo); color: var(--azul); font-weight: 700; text-decoration: none; padding: 10px 18px; border-radius: 6px; }
+  footer { text-align: center; color: #6b7280; font-size: 14px; padding-bottom: 24px; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Gestión de productos ITM</h1>
+    <p>Aplicaciones y servicios web · Guía de trabajo No. 5 · Integración y despliegue continuo con GitHub Actions</p>
+  </div>
+</header>
+<main>
+  <section>
+    <h2>Estado del último despliegue</h2>
+    <p><span class="estado">✔ Pruebas y análisis de seguridad aprobados</span></p>
+    <table>
+      <tr><td>Commit desplegado</td><td><code>__COMMIT__</code></td></tr>
+      <tr><td>Mensaje</td><td>__MENSAJE__</td></tr>
+      <tr><td>Fecha del despliegue (UTC)</td><td>__FECHA__</td></tr>
+      <tr><td>Ejecución en GitHub Actions</td><td><a href="__RUN_URL__">Ver la ejecución #__RUN_NUMBER__</a></td></tr>
+    </table>
+  </section>
+
+  <section>
+    <h2>Flujo de CI/CD</h2>
+    <ol class="etapas">
+      <li><b>1. Commit</b>Cada push a GitHub dispara el flujo.</li>
+      <li><b>2. Pruebas</b>pytest con cobertura mínima del 90 %.</li>
+      <li><b>3. Seguridad</b>Bandit y pip-audit.</li>
+      <li><b>4. Despliegue</b>Publicación en GitHub Pages (solo rama main).</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>El proyecto</h2>
+    <p>Aplicación web en Python (Flask) con inicio de sesión mediante Auth0 y un CRUD de productos (id, nombre, descripción, precio y cantidad) con almacenamiento en JSON, además de los módulos de estudiantes y cursos. Incluye pruebas unitarias con casos de éxito y de error, y análisis de calidad con SonarQube.</p>
+    <p><a class="boton" href="cobertura/index.html">Ver el reporte de cobertura de pruebas</a></p>
+  </section>
+</main>
+<footer>Diego Alejandro Aguilar Hernández · Tecnología en Desarrollo de Software · ITM</footer>
+</body>
+</html>

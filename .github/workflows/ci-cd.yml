@@ -53,3 +53,58 @@ jobs:
         run: |
           uv export --format requirements-txt --no-dev -o requirements.txt
           uvx pip-audit -r requirements.txt --disable-pip
+
+  despliegue:
+    name: Despliegue en GitHub Pages
+    # Solo despliega si las pruebas y la seguridad pasaron, y solo desde la rama main.
+    needs: [pruebas, seguridad]
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publicar.outputs.page_url }}
+    steps:
+      - name: Obtener el código del repositorio
+        uses: actions/checkout@v6
+
+      - name: Instalar uv (gestor de Python y dependencias)
+        uses: astral-sh/setup-uv@v7
+
+      - name: Generar el reporte de cobertura en HTML
+        run: |
+          uv sync --locked
+          uv run pytest -q --cov --cov-report=html:sitio/cobertura
+
+      - name: Construir el sitio con los datos del commit
+        env:
+          MENSAJE: ${{ github.event.head_commit.message }}
+        run: |
+          cp pages/index.html sitio/index.html
+          python3 - <<'EOF'
+          import datetime, html, os, pathlib
+          ruta = pathlib.Path("sitio/index.html")
+          datos = {
+              "__COMMIT__": os.environ["GITHUB_SHA"][:7],
+              "__MENSAJE__": html.escape((os.environ.get("MENSAJE") or "").splitlines()[0] if os.environ.get("MENSAJE") else "Ejecución manual"),
+              "__FECHA__": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M"),
+              "__RUN_URL__": f'{os.environ["GITHUB_SERVER_URL"]}/{os.environ["GITHUB_REPOSITORY"]}/actions/runs/{os.environ["GITHUB_RUN_ID"]}',
+              "__RUN_NUMBER__": os.environ["GITHUB_RUN_NUMBER"],
+          }
+          texto = ruta.read_text(encoding="utf-8")
+          for marca, valor in datos.items():
+              texto = texto.replace(marca, valor)
+          ruta.write_text(texto, encoding="utf-8")
+          EOF
+
+      - name: Empaquetar el sitio
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: sitio
+
+      - name: Publicar en GitHub Pages
+        id: publicar
+        uses: actions/deploy-pages@v5

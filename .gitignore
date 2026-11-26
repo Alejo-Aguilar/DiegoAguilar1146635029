@@ -8,3 +8,5 @@ instance/
 coverage.xml
 .scannerwork/
 .pytest_cache/
+sitio/
+requirements.txt
