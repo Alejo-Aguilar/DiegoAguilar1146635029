@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% set title = entity.singular %}
+{% set nav = true %}
+{% block content %}
+<h1>{{ entity.singular }}</h1>
+<dl>
+  <dt>ID</dt>
+  <dd>{{ item['id'] }}</dd>
+  {% for f in entity.fields %}
+  <dt>{{ f.label }}</dt>
+  <dd>{{ item[f.name] }}</dd>
+  {% endfor %}
+</dl>
+<div class="actions">
+  <a class="button" href="{{ url_for('crud.form', slug=entity.slug, item_id=item['id']) }}">Modificar</a>
+  <form method="post" action="{{ url_for('crud.delete', slug=entity.slug, item_id=item['id']) }}"
+        onsubmit="return confirm('¿Eliminar este registro? Esta acción no se puede deshacer.');">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button type="submit" class="danger">Eliminar</button>
+  </form>
+  <a class="button secondary" href="{{ url_for('crud.list_items', slug=entity.slug) }}">Volver al listado</a>
+</div>
+{% endblock %}

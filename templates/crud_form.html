@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% set title = ("Editar " if item_id else "Nuevo ") ~ entity.singular | lower %}
+{% set nav = true %}
+{% block content %}
+<h1>{{ title }}</h1>
+<form method="post" novalidate>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  {% for f in entity.fields %}
+  <label for="{{ f.name }}">{{ f.label }}</label>
+  {% if f.kind == "choice" %}
+  <select id="{{ f.name }}" name="{{ f.name }}" required>
+    <option value="">Seleccione…</option>
+    {% for choice in f.choices %}
+    <option value="{{ choice }}" {{ "selected" if values.get(f.name) == choice }}>{{ choice }}</option>
+    {% endfor %}
+  </select>
+  {% else %}
+  <input id="{{ f.name }}" name="{{ f.name }}" value="{{ values.get(f.name, '') }}" required
+         type="{{ 'email' if f.kind == 'email' else 'number' if f.kind == 'int' else 'text' }}"
+         {% if f.kind == "decimal" %}inputmode="decimal"{% endif %}
+         {% if f.kind == "int" %}min="{{ f.min_value }}" max="{{ f.max_value }}"{% elif f.kind == "decimal" %}{% else %}maxlength="{{ f.max_len }}"{% endif %}
+         {% if errors.get(f.name) %}aria-invalid="true" aria-describedby="{{ f.name }}-error"{% endif %}>
+  {% endif %}
+  {% if errors.get(f.name) %}<p class="field-error" id="{{ f.name }}-error">{{ errors[f.name] }}</p>{% endif %}
+  {% endfor %}
+  <div class="actions">
+    <button type="submit">Guardar</button>
+    <a class="button secondary" href="{{ url_for('crud.list_items', slug=entity.slug) }}">Cancelar</a>
+  </div>
+</form>
+{% endblock %}

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Gestión académica ITM con autenticación Auth0">
+<title>{{ title }} · ITM</title>
+<style>
+  body { font-family: "Segoe UI", Arial, sans-serif; background: #f2f4f8; margin: 0; color: #1d2433; }
+  header { background: #002d72; color: #fff; padding: 16px 32px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+  header a { color: #fff; margin-left: 16px; text-decoration: none; }
+  header a:hover, header a:focus { text-decoration: underline; }
+  main { max-width: 960px; margin: 32px auto; background: #fff; padding: 32px; border-radius: 8px; box-shadow: 0 2px 8px #0002; }
+  label { display: block; margin-top: 16px; font-weight: 600; }
+  input, select { width: 100%; padding: 10px; margin-top: 6px; border: 1px solid #8a93a6; border-radius: 4px; box-sizing: border-box; font-size: 1rem; }
+  button, .button { margin-top: 24px; background: #f7a800; color: #002d72; border: 0; padding: 12px 24px; font-weight: 700; border-radius: 4px; cursor: pointer; text-decoration: none; display: inline-block; font-size: 1rem; }
+  .button.secondary, button.secondary { background: #e3e7ef; }
+  button.danger { background: #b42318; color: #fff; }
+  output { display: block; margin-bottom: 16px; }
+  .ok { background: #e3f6e8; color: #1b6b34; padding: 12px; border-radius: 4px; }
+  .error { background: #fde8e8; color: #9b1c1c; padding: 12px; border-radius: 4px; }
+  .field-error { color: #9b1c1c; font-size: .9rem; margin: 4px 0 0; }
+  pre { background: #f2f4f8; padding: 12px; overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; margin-top: 16px; }
+  th, td { text-align: left; padding: 10px; border-bottom: 1px solid #dde2ea; }
+  th { background: #002d72; color: #fff; }
+  .toolbar { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; }
+  .toolbar form { display: flex; gap: 8px; flex: 1; align-items: flex-end; }
+  .toolbar input { margin-top: 0; }
+  .toolbar button, .toolbar .button { margin-top: 0; }
+  .actions { display: flex; gap: 12px; align-items: center; }
+  .actions form { margin: 0; }
+  dl { display: grid; grid-template-columns: max-content 1fr; gap: 8px 24px; }
+  dt { font-weight: 600; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-top: 16px; }
+  .card { border: 1px solid #dde2ea; border-radius: 8px; padding: 20px; }
+</style>
+</head>
+<body>
+<header>
+  <strong>ITM · Aplicaciones y servicios web</strong>
+  {% if nav %}
+  <nav aria-label="Principal">
+    <a href="{{ url_for('home') }}">Inicio</a>
+    <a href="{{ url_for('crud.list_items', slug='productos') }}">Productos</a>
+    <a href="{{ url_for('crud.list_items', slug='estudiantes') }}">Estudiantes</a>
+    <a href="{{ url_for('crud.list_items', slug='cursos') }}">Cursos</a>
+    <a href="{{ url_for('profile') }}">Mis datos</a>
+    <a href="{{ url_for('logout') }}">Cerrar sesión</a>
+  </nav>
+  {% endif %}
+</header>
+<main>
+  {% for category, message in get_flashed_messages(with_categories=true) %}
+  <output class="{{ category }}">{{ message }}</output>
+  {% endfor %}
+  {% block content %}{{ body }}{% endblock %}
+</main>
+</body>
+</html>

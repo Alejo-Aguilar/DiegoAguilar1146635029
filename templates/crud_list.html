@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% set title = entity.plural %}
+{% set nav = true %}
+{% block content %}
+<h1>{{ entity.plural }}</h1>
+<div class="toolbar">
+  <form method="get" role="search">
+    <div style="flex: 1">
+      <label for="q">{{ entity.search_hint }}</label>
+      <input id="q" name="q" value="{{ query }}" placeholder="{{ entity.search_hint }}">
+    </div>
+    <button type="submit" class="secondary">Buscar</button>
+  </form>
+  <a class="button" href="{{ url_for('crud.form', slug=entity.slug) }}">Nuevo {{ entity.singular | lower }}</a>
+</div>
+
+{% if items %}
+<table>
+  <thead>
+    <tr>
+      <th scope="col">ID</th>
+      {% for f in entity.fields %}<th scope="col">{{ f.label }}</th>{% endfor %}
+      <th scope="col">Acciones</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for item in items %}
+    <tr>
+      <td>{{ item['id'] }}</td>
+      {% for f in entity.fields %}<td>{{ item[f.name] }}</td>{% endfor %}
+      <td><a href="{{ url_for('crud.detail', slug=entity.slug, item_id=item['id']) }}">Ver</a></td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% elif query %}
+<p>No se encontraron {{ entity.plural | lower }} para «{{ query }}».</p>
+{% else %}
+<p>Aún no hay {{ entity.plural | lower }} registrados.</p>
+{% endif %}
+{% endblock %}

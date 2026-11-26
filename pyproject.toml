@@ -1,0 +1,27 @@
+[project]
+name = "auth0-python-web-app"
+version = "0.1.0"
+requires-python = ">=3.9"
+dependencies = [
+    "auth0-server-python>=1.0.0b1,<2",
+    "flask[async]",
+    "python-dotenv",
+    "markupsafe",
+    "httpx",
+    "flask-wtf>=1.2.2",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.4.2",
+    "pytest-cov>=7.1.0",
+    "ruff>=0.15.10",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.coverage.run]
+source = ["."]
+omit = [".venv/*", "tests/*", "quickstart/*", "start.py"]
+relative_files = true
