@@ -185,6 +185,15 @@ class ProductoService:
         self.repositorio.guardar(estado)
         return _a_producto(registro)
 
+    def resumen(self):
+        """Totales del inventario: productos registrados, unidades y valor (precio x cantidad)."""
+        productos = self.listar()
+        return {
+            "total_productos": len(productos),
+            "unidades": sum(p.cantidad for p in productos),
+            "valor_inventario": sum((p.precio * p.cantidad for p in productos), Decimal("0.00")),
+        }
+
     def eliminar(self, producto_id):
         estado = self.repositorio.cargar()
         registro = self._buscar(estado, producto_id)

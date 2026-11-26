@@ -156,3 +156,11 @@ def test_productos_errores_por_la_web(client):
 
     assert client.post("/productos/99/editar", data=PRODUCTO).status_code == 404
     assert client.post("/productos/99/eliminar").status_code == 404
+
+
+def test_productos_muestra_resumen_del_inventario(client):
+    create(client, "productos", PRODUCTO)
+    texto = client.get("/productos").get_data(as_text=True)
+    assert "Valor del inventario (COP)" in texto
+    assert "2,220,000.00" in texto
+    assert "Resumen del inventario" not in client.get("/estudiantes").get_data(as_text=True)

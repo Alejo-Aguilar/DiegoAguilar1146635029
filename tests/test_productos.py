@@ -127,6 +127,21 @@ def test_eliminar_producto_inexistente_falla(servicio):
         servicio.eliminar(99)
 
 
+# ---------- Resumen del inventario ----------
+
+def test_resumen_de_inventario_vacio(servicio):
+    assert servicio.resumen() == {"total_productos": 0, "unidades": 0, "valor_inventario": Decimal("0.00")}
+
+
+def test_resumen_suma_unidades_y_valor(con_teclado):
+    con_teclado.crear(MOUSE)
+    assert con_teclado.resumen() == {
+        "total_productos": 2,
+        "unidades": 42,
+        "valor_inventario": Decimal("185000.00") * 12 + Decimal("45900.50") * 30,
+    }
+
+
 # ---------- Validaciones (casuística 2^n de precio y cantidad) ----------
 
 @pytest.mark.parametrize("precio,cantidad,errores_esperados", [

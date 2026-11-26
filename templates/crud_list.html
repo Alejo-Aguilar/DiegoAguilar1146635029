@@ -14,6 +14,14 @@
   <a class="button" href="{{ url_for('crud.form', slug=entity.slug) }}">Nuevo {{ entity.singular | lower }}</a>
 </div>
 
+{% if summary %}
+<dl class="summary" aria-label="Resumen del inventario">
+  <div><dt>Productos</dt><dd>{{ summary.total_productos }}</dd></div>
+  <div><dt>Unidades</dt><dd>{{ summary.unidades }}</dd></div>
+  <div><dt>Valor del inventario (COP)</dt><dd>{{ "{:,.2f}".format(summary.valor_inventario) }}</dd></div>
+</dl>
+{% endif %}
+
 {% if items %}
 <table>
   <thead>

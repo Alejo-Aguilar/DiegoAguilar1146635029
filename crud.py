@@ -123,6 +123,9 @@ class ProductoRepository:
     def delete(self, item_id):
         self._service().eliminar(item_id)
 
+    def summary(self):
+        return self._service().resumen()
+
 
 ENTITIES = {
     "productos": Entity(
@@ -216,7 +219,9 @@ def save(entity, data, item_id=None):
 async def list_items(slug):
     entity = get_entity(slug)
     query = request.args.get("q", "").strip()
-    return render_template("crud_list.html", entity=entity, items=entity.repo.list(query), query=query)
+    summary = entity.repo.summary() if hasattr(entity.repo, "summary") else None
+    return render_template("crud_list.html", entity=entity, items=entity.repo.list(query), query=query,
+                           summary=summary)
 
 
 @bp.route("/<slug>/<int:item_id>", methods=["GET"])
